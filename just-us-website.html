@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff1f5">
+  <title>Just Us ❤️</title>
+  <style>
+    :root { color-scheme: light; --pink:#ec6b91; --deep:#b83d68; --ink:#49323c; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px 16px; font-family: ui-rounded, "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 15%, #ffe0e9 0, transparent 34%),
+                  radial-gradient(circle at 85% 80%, #ffe8ef 0, transparent 35%), #fff7f9;
+    }
+    .card {
+      width: min(100%, 430px); padding: 34px 26px 25px; border-radius: 28px;
+      background: rgba(255,255,255,.9); border: 1px solid #f8dce5;
+      box-shadow: 0 18px 55px rgba(185,76,112,.12); text-align: center;
+    }
+    .heart { font-size: 34px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: clamp(27px, 7vw, 34px); letter-spacing: -.8px; }
+    .subtitle { margin: 9px 0 27px; color: #987985; font-size: 14px; }
+    .options { display: grid; gap: 12px; text-align: left; }
+    .option {
+      display: flex; align-items: center; gap: 13px; width: 100%; padding: 15px 16px;
+      border: 1px solid #f1dce3; border-radius: 17px; background: #fff;
+      color: var(--ink); cursor: pointer; text-align: left; transition: .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option:active { transform: scale(.985); }
+    .option.active { border-color: #ed8eaa; background: #fff3f6; }
+    .emoji { font-size: 23px; width: 30px; text-align: center; }
+    .name { flex: 1; font-size: 15px; font-weight: 650; }
+    .status { font-size: 11px; font-weight: 800; letter-spacing: .7px; color: #a98b96; }
+    .active .status { color: var(--deep); }
+    .switch {
+      width: 43px; height: 25px; border-radius: 99px; background: #e9dfe3;
+      padding: 3px; transition: .2s; flex: 0 0 auto;
+    }
+    .knob { display: block; width: 19px; height: 19px; border-radius: 50%; background: white;
+      box-shadow: 0 1px 4px #0002; transition: .2s; }
+    .active .switch { background: var(--pink); }
+    .active .knob { transform: translateX(18px); }
+    .exam-note { margin: 17px 0 0; font-size: 12px; color: #a17f8c; }
+    footer { margin-top: 28px; font-size: 12px; color: #c08b9e; }
+    button:focus-visible { outline: 3px solid #f3a7bd; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="heart" aria-hidden="true">💗</div>
+    <h1>Just Us</h1>
+    <p class="subtitle">What should we do? ❤️</p>
+
+    <section class="options" aria-label="Сонголтууд">
+      <button class="option" id="meet" type="button" aria-pressed="false">
+        <span class="emoji" aria-hidden="true">🥰</span>
+        <span class="name">Уулзах</span>
+        <span class="status">OFF</span>
+        <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+      </button>
+
+      <button class="option" id="prepare" type="button" aria-pressed="false">
+        <span class="emoji" aria-hidden="true">📚</span>
+        <span class="name">Шалгалтад бэлдэх</span>
+        <span class="status">OFF</span>
+        <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+      </button>
+
+      <button class="option active" id="exam" type="button" aria-pressed="true" aria-disabled="true">
+        <span class="emoji" aria-hidden="true">📝</span>
+        <span class="name">Шалгалт</span>
+        <span class="status">ALWAYS ON</span>
+        <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+      </button>
+    </section>
+
+    <p class="exam-note">Шалгалт үргэлж ON байна 💕</p>
+    <footer>Made with ❤️ just for you</footer>
+  </main>
+
+  <script>
+    const meet = document.getElementById('meet');
+    const prepare = document.getElementById('prepare');
+    const exam = document.getElementById('exam');
+
+    let state = { meet: false, prepare: false };
+    try {
+      const saved = JSON.parse(localStorage.getItem('just-us-choice'));
+      if (saved && typeof saved.meet === 'boolean' && typeof saved.prepare === 'boolean') {
+        // Keep only valid mutually exclusive saved states.
+        state.meet = saved.meet && !saved.prepare;
+        state.prepare = saved.prepare && !saved.meet;
+      }
+    } catch (_) {}
+
+    function render() {
+      [[meet, state.meet], [prepare, state.prepare], [exam, true]].forEach(([button, on]) => {
+        button.classList.toggle('active', on);
+        button.setAttribute('aria-pressed', String(on));
+        button.querySelector('.status').textContent =
+          button === exam ? 'ALWAYS ON' : (on ? 'ON' : 'OFF');
+      });
+      localStorage.setItem('just-us-choice', JSON.stringify(state));
+    }
+
+    meet.addEventListener('click', () => {
+      state.meet = !state.meet;
+      if (state.meet) state.prepare = false;
+      render();
+    });
+
+    prepare.addEventListener('click', () => {
+      state.prepare = !state.prepare;
+      if (state.prepare) state.meet = false;
+      render();
+    });
+
+    exam.addEventListener('click', () => {
+      // Exam is intentionally locked ON.
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
